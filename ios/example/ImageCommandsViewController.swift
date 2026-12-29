@@ -144,7 +144,7 @@ class ImageCommandsViewController : CommandsTableViewController {
     /// An arrow pointing up, above red, green, yellow and white blocks, from left to right.
     /// The display has no blue, so white looks yellow.
     func displayColorTestImage() {
-        let size = CGSize(width: 200, height: 150)
+        let size = CGSize(width: 304, height: 256) // the whole display
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
@@ -152,13 +152,13 @@ class ImageCommandsViewController : CommandsTableViewController {
             context.fill(CGRect(origin: .zero, size: size))
 
             let arrow = UIBezierPath()
-            arrow.move(to: CGPoint(x: 100, y: 5))
-            arrow.addLine(to: CGPoint(x: 140, y: 50))
-            arrow.addLine(to: CGPoint(x: 110, y: 50))
-            arrow.addLine(to: CGPoint(x: 110, y: 90))
-            arrow.addLine(to: CGPoint(x: 90, y: 90))
-            arrow.addLine(to: CGPoint(x: 90, y: 50))
-            arrow.addLine(to: CGPoint(x: 60, y: 50))
+            arrow.move(to: CGPoint(x: 152, y: 5))
+            arrow.addLine(to: CGPoint(x: 232, y: 85))
+            arrow.addLine(to: CGPoint(x: 177, y: 85))
+            arrow.addLine(to: CGPoint(x: 177, y: 150))
+            arrow.addLine(to: CGPoint(x: 127, y: 150))
+            arrow.addLine(to: CGPoint(x: 127, y: 85))
+            arrow.addLine(to: CGPoint(x: 72, y: 85))
             arrow.close()
             UIColor.orange.setFill()
             arrow.fill()
@@ -166,7 +166,7 @@ class ImageCommandsViewController : CommandsTableViewController {
             let colors: [UIColor] = [.red, .green, .yellow, .white]
             for (index, color) in colors.enumerated() {
                 color.setFill()
-                context.fill(CGRect(x: index * 50 + 5, y: 100, width: 40, height: 45))
+                context.fill(CGRect(x: index * 76 + 5, y: 165, width: 66, height: 86))
             }
         }
 
@@ -174,7 +174,7 @@ class ImageCommandsViewController : CommandsTableViewController {
         glasses.cfgWrite(name: "DemoApp", version: 1, password: 42)
         glasses.cfgSet(name: "DemoApp")
         glasses.imgSave(id: 5, image: image, imgSaveFmt: .RG_COLOR_8BPP)
-        glasses.imgDisplay(id: 5, x: 52, y: 53)
+        glasses.imgDisplay(id: 5, x: 0, y: 0)
     }
     
     func imageStream1bpp() {

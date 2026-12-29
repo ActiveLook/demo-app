@@ -57,42 +57,45 @@ class ImagePickerViewController: UIViewController, UIImagePickerControllerDelega
         
         if let image = info[.originalImage] as? UIImage {
             previewImage.image = image
+
+            // Photos are much larger than the display: the glasses reject them at full size
+            let fittedImage = ImageConverter.fitToDisplay(image)
             
             glasses.clear()
             switch imageFormat{
             case "imageSave4bpp":
                 glasses.cfgWrite(name: "DemoApp", version: 1, password: 42)
                 glasses.cfgSet(name: "DemoApp")
-                glasses.imgSave(id: 1, image: image, imgSaveFmt: ImgSaveFmt.MONO_4BPP)
+                glasses.imgSave(id: 1, image: fittedImage, imgSaveFmt: ImgSaveFmt.MONO_4BPP)
                 glasses.imgDisplay(id: 1, x: 0, y: 0)
                 glasses.imgDelete(id: 1)
                 break
             case "imageSave4bppHeatshrink":
                 glasses.cfgWrite(name: "DemoApp", version: 1, password: 42)
                 glasses.cfgSet(name: "DemoApp")
-                glasses.imgSave(id: 1, image: image, imgSaveFmt: ImgSaveFmt.MONO_4BPP_HEATSHRINK)
+                glasses.imgSave(id: 1, image: fittedImage, imgSaveFmt: ImgSaveFmt.MONO_4BPP_HEATSHRINK)
                 glasses.imgDisplay(id: 1, x: 0, y: 0)
                 glasses.imgDelete(id: 1)
                 break
             case "imageSave1bpp":
                 glasses.cfgWrite(name: "DemoApp", version: 1, password: 42)
                 glasses.cfgSet(name: "DemoApp")
-                glasses.imgSave(id: 0, image: image, imgSaveFmt: ImgSaveFmt.MONO_1BPP)
+                glasses.imgSave(id: 0, image: fittedImage, imgSaveFmt: ImgSaveFmt.MONO_1BPP)
                 glasses.imgDisplay(id: 0, x: 0, y: 0)
                 glasses.imgDelete(id: 0)
                 break
             case "imageSaveColor":
                 glasses.cfgWrite(name: "DemoApp", version: 1, password: 42)
                 glasses.cfgSet(name: "DemoApp")
-                glasses.imgSave(id: 1, image: ImageConverter.fitToDisplay(image), imgSaveFmt: ImgSaveFmt.RG_COLOR_8BPP)
+                glasses.imgSave(id: 1, image: fittedImage, imgSaveFmt: ImgSaveFmt.RG_COLOR_8BPP)
                 glasses.imgDisplay(id: 1, x: 0, y: 0)
                 glasses.imgDelete(id: 1)
                 break
             case "imageStream1bpp":
-                glasses.imgStream(image: image, x: 0, y: 0, imgStreamFmt: ImgStreamFmt.MONO_1BPP)
+                glasses.imgStream(image: fittedImage, x: 0, y: 0, imgStreamFmt: ImgStreamFmt.MONO_1BPP)
                 break
             case "imageStream4bppHeatshrink":
-                glasses.imgStream(image: image, x: 0, y: 0, imgStreamFmt: ImgStreamFmt.MONO_4BPP_HEATSHRINK)
+                glasses.imgStream(image: fittedImage, x: 0, y: 0, imgStreamFmt: ImgStreamFmt.MONO_4BPP_HEATSHRINK)
                 break
             default:
                 print("unknown image format")
