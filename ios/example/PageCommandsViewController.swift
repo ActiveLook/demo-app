@@ -54,7 +54,28 @@ class PageCommandsViewController : CommandsTableViewController {
     
     func pageSave() {
         glasses.cfgWrite(name: "DemoApp", version: 1, password: 42)
-        glasses.pageSave(id: 1, layoutIds: [1, 2], xs: [0, 50], ys: [0, 50])
+        // A page can only use layouts of the same configuration
+        glasses.layoutSave(parameters: textLayout(id: 1))
+        glasses.layoutSave(parameters: textLayout(id: 2))
+        glasses.pageSave(id: 1, layoutIds: [1, 2], xs: [50, 50], ys: [130, 60])
+    }
+
+    private func textLayout(id: UInt8) -> LayoutParameters {
+        return LayoutParameters(
+            id: id,
+            x: 0,
+            y: 0,
+            width: 200,
+            height: 60,
+            foregroundColor: 15,
+            backgroundColor: 0,
+            font: 2,
+            textValid: true,
+            textX: 150,
+            textY: 50,
+            textRotation: .topLR,
+            textOpacity: true
+        )
     }
 
     func pageDisplay() {
