@@ -153,9 +153,9 @@ class LayoutCommandsViewController : CommandsTableViewController {
             backgroundColor: 0,
             font: 2,
             textValid: true,
-            textX: 152,
-            textY: 50,
-            textRotation: .bottomRL,
+            textX: 200,
+            textY: 45,
+            textRotation: .topLR,
             textOpacity: true
         ).addSubCommandLine(x1: 0, y1: 0, x2: 200, y2: 50)
         glasses.cfgWrite(name: "DemoApp", version: 1, password: 42)
@@ -168,7 +168,7 @@ class LayoutCommandsViewController : CommandsTableViewController {
     }
     
     func deleteCustomLayout() {
-        glasses.cfgSet(name: "DemoApp")
+        glasses.cfgWrite(name: "DemoApp", version: 1, password: 42)
         glasses.layoutDelete(id: 30)
     }
 }
