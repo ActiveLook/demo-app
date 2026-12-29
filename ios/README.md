@@ -22,9 +22,8 @@ Now you can import your dependencies:
 ## ENGO 3
 Engo 3 has a color display. When they are connected, the color commands are added to the "Graphics" and "Image" menus.
 
-When connecting, the app asks if a newer firmware can be installed. The SDK cannot connect to glasses with an outdated
-firmware without updating them, unless the phone has no internet access: to test the current firmware, turn off Wi-Fi and
-mobile data, but not Bluetooth.
+If a newer firmware is available when connecting, the app asks whether to install it. "Not now" connects to the glasses
+without updating them.
 
 ## DOCUMENTATION
 Please refer to the SDK's documentation available on github at 

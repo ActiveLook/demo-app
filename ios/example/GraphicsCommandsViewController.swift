@@ -17,17 +17,6 @@ import Foundation
 import UIKit
 import ActiveLookSDK
 
-/// Color codes from the palette of the ActiveLook API documentation (5.5.5), for color glasses only
-enum ColorCode {
-    static let black: UInt8 = 0x00
-    static let dimRed: UInt8 = 0x04
-    static let red: UInt8 = 0x3C
-    static let dimGreen: UInt8 = 0x01
-    static let green: UInt8 = 0xC3
-    static let orange: UInt8 = 0x7D
-    static let yellow: UInt8 = 0xFF
-}
-
 class GraphicsCommandsViewController : CommandsTableViewController {
     
     // `txt` has its own color parameter: it does not use the one given to `color`

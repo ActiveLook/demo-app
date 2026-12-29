@@ -3,8 +3,9 @@ use_frameworks!
 platform :ios, '15.0'
 
 target 'example' do
-   # TODO: use tag v4.6.0 of ActiveLook/ios-sdk when it is released (https://github.com/ActiveLook/ios-sdk/pull/29)
-   pod 'ActiveLookSDK', :git => 'https://github.com/daveisfera/ios-sdk.git', :branch => 'feat/engo3'
+   # TODO: use the ActiveLook/ios-sdk release that has both https://github.com/ActiveLook/ios-sdk/pull/29
+   # and https://github.com/ActiveLook/ios-sdk/pull/30. This temporary branch merges them.
+   pod 'ActiveLookSDK', :git => 'https://github.com/daveisfera/ios-sdk.git', :branch => 'demo/engo3'
 end
 
 # Xcode 27 cannot build for the older iOS versions that some pods ask for

@@ -34,10 +34,10 @@ class GlassesTableViewController: UITableViewController {
                 onUpdateStartCallback: { [weak self] update in
                     print("onUpdateStartCallback")
                     self?.updateDidStart(update)
-                }, onUpdateAvailableCallback: { [weak self] (update, authorize: () -> Void) in
-                    // `authorize` can only be called now, so the user is asked before connecting
-                    if update.getState() == .UPDATING_FIRMWARE, self?.isFirmwareUpdateAllowed != true {
-                        self?.firmwareUpdateNotAllowed(update)
+                }, onUpdateAvailableCallback: { [weak self] (update, authorize) in
+                    // The connection waits until the update is authorized or skipped
+                    if let self = self, update.getState() == .UPDATING_FIRMWARE {
+                        self.askForFirmwareUpdate(update, authorize: authorize)
                     } else {
                         authorize()
                     }
@@ -58,11 +58,9 @@ class GlassesTableViewController: UITableViewController {
     private var discoveredGlassesArray: [DiscoveredGlasses] = []
     private var connecting: Bool = false
 
-    private var selectedGlasses: DiscoveredGlasses?
-    private var isFirmwareUpdateAllowed = false
     private var isRestartingAfterUpdate = false
     private var hasShownUpdateFailure = false
-    private var updateAlert: UIAlertController? // Shown during an update
+    private var updateAlert: UIAlertController? // Shown during an update, or to ask for it
     
     
     // MARK: - Life cycle
@@ -96,29 +94,9 @@ class GlassesTableViewController: UITableViewController {
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         if connecting { return }
+        connecting = true
 
         let selectedGlasses = discoveredGlassesArray[indexPath.row]
-
-        let alert = UIAlertController(title: selectedGlasses.name,
-                                      message: "If a newer firmware is available, do you want to install it? Only do it if the glasses are charged.",
-                                      preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Connect", style: .default) { _ in
-            self.connect(to: selectedGlasses, allowingFirmwareUpdate: false)
-        })
-        alert.addAction(UIAlertAction(title: "Connect and update firmware", style: .default) { _ in
-            self.connect(to: selectedGlasses, allowingFirmwareUpdate: true)
-        })
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: nil))
-        present(alert, animated: true)
-    }
-
-
-    // MARK: - Connection
-
-    private func connect(to selectedGlasses: DiscoveredGlasses, allowingFirmwareUpdate: Bool) {
-        connecting = true
-        self.selectedGlasses = selectedGlasses
-        isFirmwareUpdateAllowed = allowingFirmwareUpdate
         isRestartingAfterUpdate = false
         hasShownUpdateFailure = false
 
@@ -165,6 +143,10 @@ class GlassesTableViewController: UITableViewController {
                 self.present(alert, animated: true)
             })
 
+        startConnectionTimer()
+    }
+
+    private func startConnectionTimer() {
         connectionTimer = Timer.scheduledTimer(withTimeInterval: connectionTimeoutDuration, repeats: false, block: { [weak self] (timer) in
             guard let self = self else { return }
 
@@ -225,22 +207,24 @@ class GlassesTableViewController: UITableViewController {
                   actions: [UIAlertAction(title: "OK", style: .default, handler: nil)])
     }
 
-    private func firmwareUpdateNotAllowed(_ update: SdkGlassesUpdate) {
-        connecting = false
+    private func askForFirmwareUpdate(_ update: SdkGlassesUpdate, authorize: @escaping () -> Void) {
+        let title = "Firmware update"
+        let versions = "\(update.getSourceFirmwareVersion()) → \(update.getTargetFirmwareVersion())"
 
-        // The glasses are still connected, so another scan would not find them
-        let later = UIAlertAction(title: "Not now", style: .cancel, handler: nil)
-        let updateNow = UIAlertAction(title: "Update now", style: .default) { _ in
-            guard let glasses = self.selectedGlasses else { return }
-            self.connect(to: glasses, allowingFirmwareUpdate: true)
+        let notNow = UIAlertAction(title: "Not now", style: .cancel) { _ in
+            self.updateAlert = nil
+            self.startConnectionTimer()
+            update.skip()
         }
-        endUpdate(title: "Firmware update available",
-                  message: """
-                      \(update.getSourceFirmwareVersion()) → \(update.getTargetFirmwareVersion())
-                      The SDK cannot finish connecting without installing it. To use the glasses without updating, turn off \
-                      Wi-Fi and mobile data (not Bluetooth), then select them again without scanning.
-                      """,
-                  actions: [later, updateNow])
+        let updateNow = UIAlertAction(title: "Update now", style: .default) { _ in
+            self.updateAlert = nil
+            self.showUpdate(title: title, message: "\(versions)\nStarting…")
+            authorize()
+        }
+        // Kept as the update alert, to close it if the glasses are disconnected before the answer
+        updateAlert = endUpdate(title: title,
+                                message: "\(versions)\nDo you want to install it? Only do it if the glasses are charged.",
+                                actions: [notNow, updateNow])
     }
 
     private func showUpdate(title: String, message: String) {
@@ -255,18 +239,20 @@ class GlassesTableViewController: UITableViewController {
     }
 
     /// Replaces the alert shown during the update with one that can be closed
-    private func endUpdate(title: String, message: String, actions: [UIAlertAction]) {
+    @discardableResult
+    private func endUpdate(title: String, message: String, actions: [UIAlertAction]) -> UIAlertController {
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         actions.forEach { alert.addAction($0) }
 
         guard let updateAlert = updateAlert else {
             navigationController?.present(alert, animated: true)
-            return
+            return alert
         }
         self.updateAlert = nil
         updateAlert.dismiss(animated: false) {
             self.navigationController?.present(alert, animated: true)
         }
+        return alert
     }
     
     
