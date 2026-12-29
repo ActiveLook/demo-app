@@ -52,6 +52,18 @@ class ImagePickerViewController: UIViewController, UIImagePickerControllerDelega
         present(imagePickerVC, animated: true)
     }
     
+    /// Photos are much larger than the display. Drawing them again also applies their orientation.
+    private func fitToDisplay(_ image: UIImage) -> UIImage {
+        let scale = min(304 / image.size.width, 256 / image.size.height, 1)
+        let size = CGSize(width: max(1, (image.size.width * scale).rounded(.down)),
+                          height: max(1, (image.size.height * scale).rounded(.down)))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+    }
+    
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
         picker.dismiss(animated: true, completion: nil)
         
@@ -80,6 +92,13 @@ class ImagePickerViewController: UIViewController, UIImagePickerControllerDelega
                 glasses.imgSave(id: 0, image: image, imgSaveFmt: ImgSaveFmt.MONO_1BPP)
                 glasses.imgDisplay(id: 0, x: 0, y: 0)
                 glasses.imgDelete(id: 0)
+                break
+            case "imageSaveColor":
+                glasses.cfgWrite(name: "DemoApp", version: 1, password: 42)
+                glasses.cfgSet(name: "DemoApp")
+                glasses.imgSave(id: 1, image: fitToDisplay(image), imgSaveFmt: ImgSaveFmt.RG_COLOR_8BPP)
+                glasses.imgDisplay(id: 1, x: 0, y: 0)
+                glasses.imgDelete(id: 1)
                 break
             case "imageStream1bpp":
                 glasses.imgStream(image: image, x: 0, y: 0, imgStreamFmt: ImgStreamFmt.MONO_1BPP)

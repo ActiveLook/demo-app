@@ -78,10 +78,11 @@ class FontCommandsViewController : CommandsTableViewController {
     func selectCustomFont() {
         glasses.cfgSet(name: "DemoApp")
         glasses.fontSelect(id: 4)
-        glasses.txt(x: 100, y: 100, rotation: .leftTB, font: 0x04, color: 0x0F, string: "01")
-        glasses.txt(x: 100, y: 100, rotation: .leftBT, font: 0x04, color: 0x0F, string: "23")
-        glasses.txt(x: 100, y: 100, rotation: .rightTB, font: 0x04, color: 0x0F, string: "45")
-        glasses.txt(x: 100, y: 100, rotation: .rightBT, font: 0x04, color: 0x0F, string: "67")
+        let color = glasses.isColorCapable() ? ColorCode.yellow : 0x0F
+        glasses.txt(x: 100, y: 100, rotation: .leftTB, font: 0x04, color: color, string: "01")
+        glasses.txt(x: 100, y: 100, rotation: .leftBT, font: 0x04, color: color, string: "23")
+        glasses.txt(x: 100, y: 100, rotation: .rightTB, font: 0x04, color: color, string: "45")
+        glasses.txt(x: 100, y: 100, rotation: .rightBT, font: 0x04, color: color, string: "67")
     }
     
     func deleteCustomFont() {

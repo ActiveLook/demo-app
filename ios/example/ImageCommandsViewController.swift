@@ -62,6 +62,11 @@ class ImageCommandsViewController : CommandsTableViewController {
             self.deleteImage,
             self.clear
         ]
+
+        if glasses.isColorCapable() {
+            commandNames += ["Color test image", "Save image in color"]
+            commandActions += [self.displayColorTestImage, self.imageSaveColor]
+        }
     }
     
     
@@ -125,6 +130,51 @@ class ImageCommandsViewController : CommandsTableViewController {
             viewController.imageFormat = "imageSave1bpp"
             navigationController?.pushViewController(viewController, animated: true)
         }
+    }
+    
+    func imageSaveColor() {
+        let storyboard = UIStoryboard(name: "Main", bundle: nil)
+        if let viewController = storyboard.instantiateViewController(identifier: "ImagePickerViewController") as? ImagePickerViewController {
+            viewController.glasses = glasses
+            viewController.imageFormat = "imageSaveColor"
+            navigationController?.pushViewController(viewController, animated: true)
+        }
+    }
+    
+    /// An arrow pointing up, above red, green, yellow and white blocks, from left to right.
+    /// The display has no blue, so white looks yellow.
+    func displayColorTestImage() {
+        let size = CGSize(width: 200, height: 150)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            UIColor.black.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+
+            let arrow = UIBezierPath()
+            arrow.move(to: CGPoint(x: 100, y: 5))
+            arrow.addLine(to: CGPoint(x: 140, y: 50))
+            arrow.addLine(to: CGPoint(x: 110, y: 50))
+            arrow.addLine(to: CGPoint(x: 110, y: 90))
+            arrow.addLine(to: CGPoint(x: 90, y: 90))
+            arrow.addLine(to: CGPoint(x: 90, y: 50))
+            arrow.addLine(to: CGPoint(x: 60, y: 50))
+            arrow.close()
+            UIColor.orange.setFill()
+            arrow.fill()
+
+            let colors: [UIColor] = [.red, .green, .yellow, .white]
+            for (index, color) in colors.enumerated() {
+                color.setFill()
+                context.fill(CGRect(x: index * 50 + 5, y: 100, width: 40, height: 45))
+            }
+        }
+
+        glasses.clear()
+        glasses.cfgWrite(name: "DemoApp", version: 1, password: 42)
+        glasses.cfgSet(name: "DemoApp")
+        glasses.imgSave(id: 5, image: image, imgSaveFmt: .RG_COLOR_8BPP)
+        glasses.imgDisplay(id: 5, x: 52, y: 53)
     }
     
     func imageStream1bpp() {
