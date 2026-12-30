@@ -34,13 +34,8 @@ class GlassesTableViewController: UITableViewController {
                 onUpdateStartCallback: { [weak self] update in
                     print("onUpdateStartCallback")
                     self?.updateDidStart(update)
-                }, onUpdateAvailableCallback: { [weak self] (update, authorize) in
-                    // The connection waits until the update is authorized or skipped
-                    if let self = self, update.getState() == .UPDATING_FIRMWARE {
-                        self.askForFirmwareUpdate(update, authorize: authorize)
-                    } else {
-                        authorize()
-                    }
+                }, onUpdateAvailableCallback: { (_, authorize: () -> Void) in
+                    authorize()
                 }, onUpdateProgressCallback: { [weak self] update in
                     print("onUpdateProgressCallback:",
                           " \(update.getSourceFirmwareVersion()) -> \(update.getTargetFirmwareVersion())",
@@ -60,7 +55,7 @@ class GlassesTableViewController: UITableViewController {
 
     private var isRestartingAfterUpdate = false
     private var hasShownUpdateFailure = false
-    private var updateAlert: UIAlertController? // Shown during an update, or to ask for it
+    private var updateAlert: UIAlertController? // Shown during an update
     
     
     // MARK: - Life cycle
@@ -207,26 +202,6 @@ class GlassesTableViewController: UITableViewController {
                   actions: [UIAlertAction(title: "OK", style: .default, handler: nil)])
     }
 
-    private func askForFirmwareUpdate(_ update: SdkGlassesUpdate, authorize: @escaping () -> Void) {
-        let title = "Firmware update"
-        let versions = "\(update.getSourceFirmwareVersion()) → \(update.getTargetFirmwareVersion())"
-
-        let notNow = UIAlertAction(title: "Not now", style: .cancel) { _ in
-            self.updateAlert = nil
-            self.startConnectionTimer()
-            update.skip()
-        }
-        let updateNow = UIAlertAction(title: "Update now", style: .default) { _ in
-            self.updateAlert = nil
-            self.showUpdate(title: title, message: "\(versions)\nStarting…")
-            authorize()
-        }
-        // Kept as the update alert, to close it if the glasses are disconnected before the answer
-        updateAlert = endUpdate(title: title,
-                                message: "\(versions)\nDo you want to install it? Only do it if the glasses are charged.",
-                                actions: [notNow, updateNow])
-    }
-
     private func showUpdate(title: String, message: String) {
         if let alert = updateAlert {
             alert.title = title
@@ -239,20 +214,18 @@ class GlassesTableViewController: UITableViewController {
     }
 
     /// Replaces the alert shown during the update with one that can be closed
-    @discardableResult
-    private func endUpdate(title: String, message: String, actions: [UIAlertAction]) -> UIAlertController {
+    private func endUpdate(title: String, message: String, actions: [UIAlertAction]) {
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         actions.forEach { alert.addAction($0) }
 
         guard let updateAlert = updateAlert else {
             navigationController?.present(alert, animated: true)
-            return alert
+            return
         }
         self.updateAlert = nil
         updateAlert.dismiss(animated: false) {
             self.navigationController?.present(alert, animated: true)
         }
-        return alert
     }
     
     
