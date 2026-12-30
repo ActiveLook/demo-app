@@ -19,6 +19,8 @@ import ActiveLookSDK
 
 class GraphicsCommandsViewController : CommandsTableViewController {
     
+    // `txt` has its own color parameter: it does not use the one given to `color`
+    private lazy var textColor: UInt8 = glasses.isColorCapable() ? ColorCode.yellow : 15
 
     // MARK: - Life cycle
     
@@ -34,10 +36,7 @@ class GraphicsCommandsViewController : CommandsTableViewController {
             "Draw square",
             "Draw full circle",
             "Draw full square",
-            "Draw text",
-            "Set color to black",
-            "Set color to medium",
-            "Set color to max"
+            "Draw text"
         ]
 
         commandActions = [
@@ -48,11 +47,26 @@ class GraphicsCommandsViewController : CommandsTableViewController {
             self.drawSquare,
             self.drawFullCircle,
             self.drawFullSquare,
-            self.drawText,
-            self.setColorBlack,
-            self.setColorMedium,
-            self.setColorMax
+            self.drawText
         ]
+
+        if glasses.isColorCapable() {
+            addColorCommand("black", ColorCode.black)
+            addColorCommand("dim red", ColorCode.dimRed)
+            addColorCommand("red", ColorCode.red)
+            addColorCommand("dim green", ColorCode.dimGreen)
+            addColorCommand("green", ColorCode.green)
+            addColorCommand("orange", ColorCode.orange)
+            addColorCommand("yellow", ColorCode.yellow)
+        } else {
+            addColorCommand("black", 0)
+            addColorCommand("medium", 5)
+            addColorCommand("max", 15)
+        }
+
+        addGrayscaleCommand("low", 3)
+        addGrayscaleCommand("medium", 8)
+        addGrayscaleCommand("max", 15)
     }
     
     
@@ -95,18 +109,21 @@ class GraphicsCommandsViewController : CommandsTableViewController {
     
     func drawText() {
         glasses.clear()
-        glasses.txt(x: 102, y: 128, rotation: .bottomRL, font: 2, color: 15, string: "Hello")
+        glasses.txt(x: 102, y: 128, rotation: .bottomRL, font: 2, color: textColor, string: "Hello")
     }
     
-    func setColorBlack() {
-        glasses.color(level: 0)
+    private func addColorCommand(_ name: String, _ code: UInt8) {
+        commandNames.append("Set color to \(name)")
+        commandActions.append { [unowned self] in
+            self.glasses.color(level: code)
+            self.textColor = code
+        }
     }
-    
-    func setColorMedium() {
-        glasses.color(level: 5)
-    }
-    
-    func setColorMax() {
-        glasses.color(level: 15)
+
+    private func addGrayscaleCommand(_ name: String, _ level: UInt8) {
+        commandNames.append("Set grayscale to \(name)")
+        commandActions.append { [unowned self] in
+            self.glasses.grayscale(level: level)
+        }
     }
 }

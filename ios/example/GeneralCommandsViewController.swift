@@ -41,7 +41,10 @@ class GeneralCommandsViewController : CommandsTableViewController {
             "Shift screen to the left",
             "Shift screen to the right",
             "Reset screen shift",
-            "Get settings"
+            "Get settings",
+            "Is color capable",
+            "Write with response (default)",
+            "Write without response"
         ]
 
         commandActions = [
@@ -59,7 +62,10 @@ class GeneralCommandsViewController : CommandsTableViewController {
             self.shiftToLeft,
             self.shiftToRight,
             self.resetShift,
-            self.getSettings
+            self.getSettings,
+            self.isColorCapable,
+            self.writeWithResponse,
+            self.writeWithoutResponse
         ]
     }
     
@@ -129,6 +135,21 @@ class GeneralCommandsViewController : CommandsTableViewController {
     
     func resetShift() {
         glasses.shift(x: 0, y: 0)
+    }
+    
+    func isColorCapable() {
+        let message = glasses.isColorCapable() ? "These glasses have a color display" : "These glasses have a grey level display"
+        let alert = UIAlertController(title: "Color capable", message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
+        self.present(alert, animated: true)
+    }
+
+    func writeWithResponse() {
+        glasses.setWriteWithResponse(true)
+    }
+
+    func writeWithoutResponse() {
+        glasses.setWriteWithResponse(false)
     }
     
     func getSettings() {

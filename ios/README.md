@@ -19,6 +19,12 @@ when building your project.**
 Now you can import your dependencies:
 `import ActiveLookSDK`
 
+## ENGO 3
+Engo 3 has a color display. When they are connected, the color commands are added to the "Graphics" and "Image" menus.
+
+If a newer firmware is available when connecting, it is installed automatically: keep the glasses charged and close to
+the phone.
+
 ## DOCUMENTATION
 Please refer to the SDK's documentation available on github at 
 [ios-sdk](https://github.com/ActiveLook/ios-sdk)
